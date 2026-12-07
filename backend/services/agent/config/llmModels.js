@@ -13,14 +13,14 @@ const createOpenRouterModel = (model) =>
     });
 
 const models = {
-    router: createOpenRouterModel("deepseek/deepseek-chat"),
-    chat: createOpenRouterModel("deepseek/deepseek-chat"),
-    search: createOpenRouterModel("deepseek/deepseek-chat"),
-    coding: createOpenRouterModel("deepseek/deepseek-chat"),
-    ppt: createOpenRouterModel("deepseek/deepseek-chat"),
-    pdf: createOpenRouterModel("deepseek/deepseek-chat"),
-    vision: createOpenRouterModel("deepseek/deepseek-chat"),
-    imageAnalyzer: createOpenRouterModel("deepseek/deepseek-chat"),
+    router: createOpenRouterModel("openrouter/free"),
+    chat: createOpenRouterModel("openrouter/free"),
+    search: createOpenRouterModel("openrouter/free"),
+    coding: createOpenRouterModel("openrouter/free"),
+    ppt: createOpenRouterModel("openrouter/free"),
+    pdf: createOpenRouterModel("openrouter/free"),
+    vision: createOpenRouterModel("openrouter/free"),
+    imageAnalyzer: createOpenRouterModel("openrouter/free"),
 };
 
 export const getModel = async (agent) => {
