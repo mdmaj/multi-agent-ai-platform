@@ -1,195 +1,329 @@
 # Multi-Agent AI Platform
 
-A full-stack AI workspace for chatting with specialist AI agents. It supports
-conversation history, web search, coding help, PDF and image workflows,
-presentation generation, and a credit-based payment flow.
+A full-stack AI workspace that brings multiple specialist AI agents into one platform. Users can chat with AI, search the web, generate code, work with PDFs and images, create presentations, and manage conversations through a unified interface.
 
-## What it does
+## Live Demo
 
-- Signs users in with Google through Firebase Authentication.
-- Saves conversations and messages in MongoDB.
-- Routes prompts to a chat, web-search, coding, PDF, presentation, or vision
-  workflow. PDF and image uploads are routed to their corresponding workflows.
-- Displays generated code and other artifacts in the chat interface.
-- Tracks user credits and supports payments through Razorpay.
+- **Frontend:** https://multi-agent-ai-platform-omega.vercel.app/
+- **Backend API:** https://multi-agent-platform-8guz.onrender.com/
 
-## Technology and integrations
+> Note: The backend is hosted on Render's free tier. The service may take some time to respond after periods of inactivity.
 
-| Area | Tools | Purpose |
-| --- | --- | --- |
-| Frontend | React, Vite, Tailwind CSS | UI, development server, styling, and production build |
-| Frontend state and requests | Redux Toolkit, Axios | User, conversation, and message state; API calls with cookies |
-| Frontend UI | Lucide React, Motion, React Markdown, remark-gfm, Monaco Editor | Icons, animations, Markdown rendering, and code/artifact UI |
-| User authentication | Firebase Web SDK and Firebase Admin | Google sign-in in the browser and ID-token verification on the server |
-| Backend | Node.js, Express, Mongoose | HTTP services and MongoDB models |
-| AI orchestration | LangChain, LangGraph | Agent routing and AI workflow execution |
-| AI models | Google Gemini, Groq, OpenRouter | Language and coding model integrations; Gemini is the default provider in the current configuration |
-| Search and retrieval | Tavily, Google embeddings, Qdrant | Web search, embeddings, and vector retrieval for document workflows |
-| Files and documents | Multer, AWS S3 SDK, pdf-parse, PDFKit, PptxGenJS | Upload handling, object storage, PDF processing/generation, and presentations |
-| Billing | Razorpay | Payment order creation and signature verification |
-| Development and hosting | npm, nodemon, Render, Vercel | Package management, backend auto-restart, backend hosting, and frontend hosting |
+## Features
 
-MongoDB stores users, sessions, conversations, messages, and payment records.
-Redis and Docker are not required for the current Render/Vercel deployment.
-Backend Dockerfiles may be present, but the Render Blueprint uses native Node
-build and start commands.
+- **Google Authentication:** Secure sign-in using Firebase Authentication.
+- **AI Chat:** Conversational AI with persistent chat history.
+- **Multi-Agent Architecture:** Routes requests to specialized AI workflows.
+- **Web Search:** Search-oriented AI workflow.
+- **Coding Assistant:** AI-powered coding help and code generation.
+- **PDF Workflows:** PDF processing and document-based question answering.
+- **Presentation Generation:** Generate presentation artifacts.
+- **Vision & Image Analysis:** Image-related AI workflows.
+- **Conversation Management:** Store and retrieve conversations and messages.
+- **Credit System:** Track and deduct user credits for AI usage.
+- **Payment Integration:** Razorpay payment order creation and verification.
+- **Vector Database:** Qdrant integration for document retrieval and RAG workflows.
 
-## Repository structure
+## Technology Stack
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS |
+| State Management | Redux Toolkit |
+| API Requests | Axios |
+| UI | Lucide React, Motion, React Markdown, Monaco Editor |
+| Authentication | Firebase Authentication, Firebase Admin |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| AI Orchestration | LangChain, LangGraph |
+| LLM Provider | OpenRouter |
+| AI Models | OpenRouter Free Model Router |
+| Search | Tavily |
+| Embeddings | Google Gemini Embeddings |
+| Vector Database | Qdrant |
+| File Processing | Multer, pdf-parse, PDFKit, PptxGenJS |
+| Object Storage | AWS S3 SDK |
+| Payments | Razorpay |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+
+## System Architecture
+
+The platform follows a microservice-based backend architecture with a centralized API gateway.
+
+```text
+                  USER
+                    |
+                    v
+             React + Vite
+              (Vercel)
+                    |
+                    v
+             Express Gateway
+                (Render)
+                    |
+       +------------+------------+
+       |            |            |
+       v            v            v
+   Auth Service  Chat Service  Agent Service
+       |            |            |
+       v            v            v
+    MongoDB       MongoDB     LangGraph
+                                 |
+                    +------------+------------+
+                    |            |            |
+                    v            v            v
+                OpenRouter    Tavily       Qdrant
+                    |
+                    v
+                AI Models
+
+              Billing Service
+                    |
+                    v
+                 Razorpay
+```
+
+### Backend Services
+
+| Service | Responsibility |
+| --- | --- |
+| Gateway | Public API entry point, session validation and service proxying |
+| Auth | Firebase token verification, user management, sessions and credits |
+| Chat | Conversation and message persistence |
+| Agent | AI agent routing and workflow execution |
+| Billing | Payment order creation and verification |
+
+**Deployment architecture:** The current Render deployment runs the five backend processes (Gateway, Auth, Chat, Agent and Billing) inside one Render web service using `backend/start-all.sh`.
+
+## AI Agent Workflows
+
+The agent system uses LangGraph to route user requests to specialized workflows.
+
+| Agent | Responsibility |
+| --- | --- |
+| Router | Determines the appropriate workflow |
+| Chat | General-purpose AI conversations |
+| Search | Web search and information retrieval |
+| Coding | Programming assistance and code generation |
+| PDF | PDF processing and document workflows |
+| PDF RAG | Document-based retrieval and question answering |
+| Presentation | Presentation generation |
+| Vision | Image understanding |
+| Image Analyzer | Image analysis |
+
+### AI Model Configuration
+
+The AI workflows currently use OpenRouter's `openrouter/free` model router through LangChain's OpenRouter integration.
+
+The free model router selects an available free model. Availability, context limits and rate limits depend on the selected provider and model.
+
+Google Gemini embeddings are used in the vector database integration.
+
+## Authentication and Data Flow
+
+1. Users sign in using Firebase Google Authentication.
+2. The frontend sends the Firebase ID token to the backend.
+3. The Auth service verifies the token using Firebase Admin.
+4. User information and session data are stored in MongoDB.
+5. The backend sets an HTTP-only session cookie.
+6. The Gateway validates the session before forwarding protected requests.
+7. The Chat service manages conversations and messages.
+8. The Agent service executes the selected AI workflow.
+9. User credits are managed through the Auth service.
+10. The Billing service handles Razorpay payment verification and plan updates.
+
+## Repository Structure
 
 ```text
 .
 ├── README.md
-├── render.yaml                 # Render Blueprint for the backend services
+├── render.yaml
+│
 ├── frontend/
-│   ├── public/                 # Static frontend assets
+│   ├── public/
 │   ├── src/
-│   │   ├── components/         # Chat, sidebar, billing, messages, artifacts
-│   │   ├── features/           # Frontend API operations
-│   │   ├── pages/              # Page-level UI (Home)
-│   │   ├── redux/              # Redux store and state slices
-│   │   ├── assets/             # Imported images and other assets
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── pages/
+│   │   ├── redux/
+│   │   ├── assets/
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   ├── utils/                  # Axios and Firebase client setup
-│   ├── .env.example            # Frontend environment variable template
-│   ├── vercel.json             # API proxy and deployment headers
+│   ├── utils/
+│   ├── .env.example
+│   ├── vercel.json
 │   └── vite.config.js
+│
 └── backend/
     ├── gateway/
-    │   ├── controllers/        # Current-user endpoint
-    │   ├── middleware/         # MongoDB-backed session authentication
-    │   └── utils/              # Internal service proxy helpers
+    │   ├── controllers/
+    │   ├── middleware/
+    │   └── utils/
+    │
     ├── services/
     │   ├── auth/
-    │   │   ├── config/         # MongoDB and Firebase Admin setup
-    │   │   ├── controllers/    # Login, logout, user, and credit operations
-    │   │   ├── models/         # User model
-    │   │   └── routes/
     │   ├── chat/
-    │   │   ├── config/         # MongoDB connection
-    │   │   ├── controllers/    # Conversation and message operations
-    │   │   ├── models/         # Conversation and message models
-    │   │   └── routes/
     │   ├── agent/
-    │   │   ├── agents/         # Specialist AI agents
-    │   │   ├── config/         # Models, search, embeddings, storage, limits
+    │   │   ├── agents/
+    │   │   ├── config/
     │   │   ├── controllers/
-    │   │   ├── graph/          # LangGraph workflow and agent router
+    │   │   ├── graph/
     │   │   ├── routes/
     │   │   └── utils/
     │   └── billing/
-    │       ├── config/         # MongoDB and Razorpay setup
-    │       ├── controllers/
-    │       ├── models/         # Payment model
-    │       └── routes/
-    └── shared/
-        ├── serviceUrl.js       # Local and Render internal service URL handling
-        └── sessionModel.js     # Shared MongoDB session schema
+    │
+    ├── shared/
+    │   ├── serviceUrl.js
+    │   └── sessionModel.js
+    │
+    └── start-all.sh
 ```
 
-Each frontend/backend package has its own `package.json` and lockfile. Install
-dependencies from that package's directory, not from the repository root.
+Each frontend/backend package has its own `package.json` and lockfile.
 
-## System design
+## Local Development
 
-```text
-Browser (React)
-  ├── Firebase Google sign-in
-  └── /api/* requests with an HTTP-only session cookie
-          │
-          ▼
-Vercel static frontend and same-origin API proxy
-          │
-          ▼
-Render public Express gateway
-  ├── Reads and validates the session in MongoDB
-  ├── /api/auth    ──► Auth service
-  ├── /api/chat    ──► Chat service
-  ├── /api/agent   ──► Agent service
-  └── /api/billing ──► Billing service
+### Prerequisites
+
+- Node.js and npm
+- MongoDB database
+- Firebase project and credentials
+- OpenRouter API key
+- Qdrant credentials
+- Tavily API key (for search workflows)
+- Razorpay credentials (for payment functionality)
+- AWS S3 credentials (if using S3 storage)
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mdmaj/multi-agent-ai-platform.git
+
+cd multi-agent-ai-platform
 ```
 
-### Request and data flow
+### 2. Install Dependencies
 
-1. The browser signs in with Firebase and sends its Firebase ID token to the auth
-   service through the gateway.
-2. Auth verifies the token, creates or updates the MongoDB user, stores a
-   session snapshot in MongoDB, and sets an HTTP-only session cookie.
-3. For protected requests, the gateway reads the session from MongoDB and
-   forwards the user's ID to the private service in an internal request header.
-4. The chat service saves conversations and messages. The agent service loads
-   recent chat history, routes the prompt, runs the selected workflow, deducts
-   credits through auth, and saves the response.
-5. Billing creates Razorpay orders, verifies payment signatures, and asks auth
-   to update the user's plan and credits.
+Install dependencies in the respective package directories:
 
-Agent rate limits are held in process memory. They reset when an agent process
-restarts and are separate per running instance.
+```bash
+cd frontend
+npm ci
+```
 
-## Backend services and routes
+For the backend, install dependencies inside:
 
-The local default ports are gateway `8000`, auth `8001`, chat `8002`, agent
-`8003`, and billing `8004`. In Render, the gateway and private services use
-internal service references instead.
+- `backend/gateway`
+- `backend/services/auth`
+- `backend/services/chat`
+- `backend/services/agent`
+- `backend/services/billing`
 
-| Service | Responsibility | Main endpoints |
-| --- | --- | --- |
-| Gateway | Public API entry point, session checks, and proxying | `GET /`, `GET /api/me`; proxies `/api/auth/*`, `/api/chat/*`, `/api/agent/*`, `/api/billing/*` |
-| Auth | Firebase token verification, users, sessions, credits | `POST /login`, `GET /logout`, `POST /update-plan`, `POST /deduct-credits` |
-| Chat | Conversation and message persistence | `GET /create-conversation`, `GET /get-conversations`, `POST /update-conversation`, `POST /save-message`, `GET /get-message/:conversationId` |
-| Agent | Routes a prompt or uploaded file to an AI workflow | `POST /chat` |
-| Billing | Creates payment orders and verifies payments | `POST /create`, `POST /verify` |
+### 3. Configure Environment Variables
 
-### AI workflows
+Create the required `.env` files in the frontend and backend package directories.
 
-The agent graph includes chat, search, coding, PDF, PDF retrieval (RAG),
-presentation, vision, and image-analysis workflows. Its router uses the selected
-agent, prompt intent, or uploaded file type to choose a workflow. Depending on
-the workflow and environment configuration, integrations include Gemini, Groq,
-OpenRouter, Tavily, Qdrant, and AWS S3.
+Use `frontend/.env.example` as a reference for frontend configuration.
 
-## Local development
+Configure the required database, Firebase, AI provider, search, storage and payment credentials in the appropriate backend environment files.
 
-Prerequisites: Node.js/npm, a reachable MongoDB database, Firebase credentials,
-and any provider credentials needed for the features you want to run. The app
-does not require a local Redis server or Docker.
+Never commit real API keys, database credentials, Firebase service-account JSON files or other secrets.
 
-Install dependencies with `npm ci` in `frontend/`, `backend/gateway/`, and each
-directory under `backend/services/`. Configure local secrets in the appropriate
-service `.env` files; use [frontend/.env.example](frontend/.env.example) for the
-frontend variables. The gateway reuses `MONGODB_URI` or `MONGO_URI` from the
-auth service's local `.env` if no gateway URI is set.
+### 4. Start Backend Services
 
-Run each backend service in a separate terminal from its directory:
+Run each backend service in a separate terminal during local development:
 
-```powershell
-cd backend\services\auth
+```bash
+cd backend/services/auth
 npm run dev
 ```
 
-Repeat for `backend\services\chat`, `backend\services\agent`,
-`backend\services\billing`, and `backend\gateway`. Then start the frontend:
+Repeat for:
 
-```powershell
+```text
+backend/services/chat
+backend/services/agent
+backend/services/billing
+backend/gateway
+```
+
+### 5. Start Frontend
+
+```bash
 cd frontend
 npm run dev
 ```
 
-Frontend scripts: `npm run dev`, `npm run build`, `npm run lint`, and
-`npm run preview`. Backend packages provide `npm run dev` and `npm start`.
+The frontend development server will display its local URL in the terminal.
+
+## Backend Routes
+
+| Service | Main Endpoints |
+| --- | --- |
+| Gateway | `GET /`, `GET /api/me` |
+| Auth | `POST /login`, `GET /logout`, `POST /update-plan`, `POST /deduct-credits` |
+| Chat | `GET /create-conversation`, `GET /get-conversations`, `POST /update-conversation`, `POST /save-message`, `GET /get-message/:conversationId` |
+| Agent | `POST /chat` |
+| Billing | `POST /create`, `POST /verify` |
+
+The Gateway exposes the public `/api/auth`, `/api/chat`, `/api/agent` and `/api/billing` routes and forwards requests to the corresponding backend services.
 
 ## Deployment
 
-- **Render:** Create a Blueprint from the repository root using
-  [render.yaml](render.yaml). Set the requested database, Firebase, AI provider,
-  search, storage, payment, and frontend-origin variables in Render's
-  environment settings.
-- **Vercel:** Deploy `frontend/` with build command `npm run build` and output
-  directory `dist`. Set `VITE_FIREBASE_API_KEY` and `VITE_RAZORPAY_KEY_ID`.
-  Leave `VITE_SERVER_URL` unset when using the same-origin API proxy.
-- Set Vercel's `BACKEND_URL` to the public Render gateway URL, and add the
-  deployed Vercel domain to Firebase Authentication's authorized domains.
+### Backend — Render
 
-See [frontend/README.md](frontend/README.md) for the full deployment checklist
-and environment variable guidance. Never put database URIs, service-account
-JSON, or provider secrets in frontend `VITE_*` variables or commit them to Git.
+The backend is deployed on Render.
+
+- Repository: GitHub
+- Deployment configuration: `render.yaml`
+- Start script: `backend/start-all.sh`
+- Runtime: Node.js
+- Region: Singapore
+
+All five backend processes run within the same Render web service.
+
+Configure backend environment variables in the Render dashboard.
+
+### Frontend — Vercel
+
+The frontend is deployed on Vercel.
+
+- Root Directory: `frontend`
+- Framework: Vite
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+Configure the frontend environment variables in Vercel.
+
+Add the deployed frontend domain to Firebase Authentication's authorized domains.
+
+## Important Notes
+
+- Render's free tier may cause cold starts after inactivity.
+- OpenRouter free models have provider-specific availability and rate limits.
+- API secrets must only be configured on the backend.
+- Do not expose private credentials through frontend `VITE_*` environment variables.
+- MongoDB is used for persistent application data and sessions.
+
+## Future Improvements
+
+- Improve agent routing and workflow reliability.
+- Add more specialist AI agents.
+- Improve document-based RAG capabilities.
+- Add streaming AI responses.
+- Improve error handling and observability.
+- Add automated testing and CI/CD workflows.
+- Optimize deployment and service scalability.
+
+## Author
+
+**Md Mazid Hussain**
+
+- GitHub: https://github.com/mdmaj
+- LinkedIn: https://www.linkedin.com/in/md-mazid-hussain-maj1707/
+- Portfolio: https://www.mdmaj.in/
+
+---
+
+If you find this project interesting, consider giving the repository a star!
