@@ -1,15 +1,17 @@
+
 services:
+  # 1. Public API Gateway
   - type: web
     name: multi-agent-gateway
     runtime: node
+    region: singapore
     plan: starter
-    rootDir: backend/gateway
     buildFilter:
       paths:
         - backend/gateway/**
         - backend/shared/**
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: cd backend/gateway && npm ci
+    startCommand: cd backend/gateway && npm start
     healthCheckPath: /
     envVars:
       - key: NODE_ENV
@@ -42,17 +44,18 @@ services:
       - key: FRONTEND_URL
         sync: false
 
+  # 2. Auth Service
   - type: pserv
     name: multi-agent-auth
     runtime: node
+    region: singapore
     plan: starter
-    rootDir: backend/services/auth
     buildFilter:
       paths:
         - backend/services/auth/**
         - backend/shared/**
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: cd backend/services/auth && npm ci
+    startCommand: cd backend/services/auth && npm start
     envVars:
       - key: NODE_ENV
         value: production
@@ -61,33 +64,35 @@ services:
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
 
+  # 3. Chat Service
   - type: pserv
     name: multi-agent-chat
     runtime: node
+    region: singapore
     plan: starter
-    rootDir: backend/services/chat
     buildFilter:
       paths:
         - backend/services/chat/**
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: cd backend/services/chat && npm ci
+    startCommand: cd backend/services/chat && npm start
     envVars:
       - key: NODE_ENV
         value: production
       - key: MONGODB_URI
         sync: false
 
+  # 4. Agent Service
   - type: pserv
     name: multi-agent-agent
     runtime: node
+    region: singapore
     plan: starter
-    rootDir: backend/services/agent
     buildFilter:
       paths:
         - backend/services/agent/**
         - backend/shared/**
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: cd backend/services/agent && npm ci
+    startCommand: cd backend/services/agent && npm start
     envVars:
       - key: NODE_ENV
         value: production
@@ -101,6 +106,8 @@ services:
           type: pserv
           name: multi-agent-chat
           property: hostport
+      - key: LLM_PROVIDER
+        value: google
       - key: GOOGLE_API_KEY
         sync: false
       - key: OPENROUTER_API_KEY
@@ -120,17 +127,18 @@ services:
       - key: AWS_SECRET_ACCESS_KEY
         sync: false
 
+  # 5. Billing Service
   - type: pserv
     name: multi-agent-billing
     runtime: node
+    region: singapore
     plan: starter
-    rootDir: backend/services/billing
     buildFilter:
       paths:
         - backend/services/billing/**
         - backend/shared/**
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: cd backend/services/billing && npm ci
+    startCommand: cd backend/services/billing && npm start
     envVars:
       - key: NODE_ENV
         value: production
