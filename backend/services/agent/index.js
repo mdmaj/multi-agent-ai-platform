@@ -29,6 +29,6 @@ app.get("/", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "127.0.0.1", () => {
   console.log(`Agent Service started at port: ${PORT}`);
 });

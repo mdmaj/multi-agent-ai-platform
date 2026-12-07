@@ -1,155 +1,81 @@
-
 services:
-  # 1. Public API Gateway
   - type: web
-    name: multi-agent-gateway
+    name: multi-agent-platform
     runtime: node
     region: singapore
-    plan: starter
+    plan: free
+
     buildFilter:
       paths:
-        - backend/gateway/**
-        - backend/shared/**
-    buildCommand: cd backend/gateway && npm ci
-    startCommand: cd backend/gateway && npm start
+        - backend/**
+        - .node-version
+        - render.yaml
+
+    buildCommand: >
+      (cd backend/gateway && npm ci) &&
+      (cd backend/services/auth && npm ci) &&
+      (cd backend/services/chat && npm ci) &&
+      (cd backend/services/agent && npm ci) &&
+      (cd backend/services/billing && npm ci)
+
+    startCommand: bash backend/start-all.sh
+
     healthCheckPath: /
+
     envVars:
       - key: NODE_ENV
         value: production
+
       - key: AUTH_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-auth
-          property: hostport
+        value: http://127.0.0.1:8101
+
       - key: CHAT_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-chat
-          property: hostport
+        value: http://127.0.0.1:8102
+
       - key: AGENT_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-agent
-          property: hostport
+        value: http://127.0.0.1:8103
+
       - key: BILLING_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-billing
-          property: hostport
+        value: http://127.0.0.1:8104
+
       - key: MONGODB_URI
-        fromService:
-          type: pserv
-          name: multi-agent-auth
-          envVarKey: MONGODB_URI
+        sync: false
+
       - key: FRONTEND_URL
         sync: false
 
-  # 2. Auth Service
-  - type: pserv
-    name: multi-agent-auth
-    runtime: node
-    region: singapore
-    plan: starter
-    buildFilter:
-      paths:
-        - backend/services/auth/**
-        - backend/shared/**
-    buildCommand: cd backend/services/auth && npm ci
-    startCommand: cd backend/services/auth && npm start
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
       - key: FIREBASE_SERVICE_ACCOUNT_JSON
         sync: false
 
-  # 3. Chat Service
-  - type: pserv
-    name: multi-agent-chat
-    runtime: node
-    region: singapore
-    plan: starter
-    buildFilter:
-      paths:
-        - backend/services/chat/**
-    buildCommand: cd backend/services/chat && npm ci
-    startCommand: cd backend/services/chat && npm start
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-
-  # 4. Agent Service
-  - type: pserv
-    name: multi-agent-agent
-    runtime: node
-    region: singapore
-    plan: starter
-    buildFilter:
-      paths:
-        - backend/services/agent/**
-        - backend/shared/**
-    buildCommand: cd backend/services/agent && npm ci
-    startCommand: cd backend/services/agent && npm start
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: AUTH_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-auth
-          property: hostport
-      - key: CHAT_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-chat
-          property: hostport
-      - key: LLM_PROVIDER
-        value: google
       - key: GOOGLE_API_KEY
         sync: false
+
       - key: OPENROUTER_API_KEY
         sync: false
+
       - key: TAVILY_API_KEY
         sync: false
+
       - key: QDRANT_URL
         sync: false
+
       - key: QDRANT_API_KEY
         sync: false
+
       - key: AWS_BUCKET_NAME
         sync: false
+
       - key: AWS_S3_REGION
         sync: false
+
       - key: AWS_ACCESS_KEY_ID
         sync: false
+
       - key: AWS_SECRET_ACCESS_KEY
         sync: false
 
-  # 5. Billing Service
-  - type: pserv
-    name: multi-agent-billing
-    runtime: node
-    region: singapore
-    plan: starter
-    buildFilter:
-      paths:
-        - backend/services/billing/**
-        - backend/shared/**
-    buildCommand: cd backend/services/billing && npm ci
-    startCommand: cd backend/services/billing && npm start
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: MONGODB_URI
-        sync: false
-      - key: AUTH_SERVICE
-        fromService:
-          type: pserv
-          name: multi-agent-auth
-          property: hostport
       - key: RAZORPAY_KEY_ID
         sync: false
+
       - key: RAZORPAY_KEY_SECRET
         sync: false

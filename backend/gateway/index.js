@@ -62,7 +62,7 @@ const startServer = async () => {
     await mongoose.connect(mongoUri);
     console.log("Gateway MongoDB Connected Successfully");
 
-    const server = app.listen(port, () => {
+    const server = app.listen(port,"0.0.0.0", () => {
       console.log(`Gateway Started at Port : ${port}`);
     });
 
