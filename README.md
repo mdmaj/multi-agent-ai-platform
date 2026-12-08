@@ -23,12 +23,20 @@ A full-stack AI workspace that brings multiple specialist AI agents into one pla
 - **Credit System:** Track and deduct user credits for AI usage.
 - **Payment Integration:** Razorpay payment order creation and verification.
 - **Vector Database:** Qdrant integration for document retrieval and RAG workflows.
+- **Product Landing Page:** Responsive product overview, feature highlights, workspace preview, use cases, and FAQ.
+
+## Frontend Routes
+
+| Route | Page | Purpose |
+| --- | --- | --- |
+| `/` | Landing page | Introduces the platform; the **Get Started**, **Login**, and **Try Workspace** links navigate to `/app`. |
+| `/app` | Application workspace | Shows the sign-in experience or the authenticated AI workspace. |
 
 ## Technology Stack
 
 | Area | Technologies |
 | --- | --- |
-| Frontend | React, Vite, Tailwind CSS |
+| Frontend | React, React Router, Vite, Tailwind CSS |
 | State Management | Redux Toolkit |
 | API Requests | Axios |
 | UI | Lucide React, Motion, React Markdown, Monaco Editor |
@@ -146,6 +154,11 @@ Google Gemini embeddings are used in the vector database integration.
 │   │   ├── components/
 │   │   ├── features/
 │   │   ├── pages/
+│   │   │   ├── Landing/
+│   │   │   │   ├── components/
+│   │   │   │   ├── Landing.jsx
+│   │   │   │   └── landing.css
+│   │   │   └── Home.jsx
 │   │   ├── redux/
 │   │   ├── assets/
 │   │   ├── App.jsx
